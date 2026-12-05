@@ -1,0 +1,35 @@
+name: Portfolio issue or request
+description: Report a reproducible issue or suggest a portfolio change
+title: "[Portfolio] "
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Portfolio bug
+        - Feature request
+        - Documentation
+        - SEO
+        - Accessibility
+        - Deployment
+        - CDN
+    validations:
+      required: true
+  - type: input
+    id: context
+    attributes:
+      label: Affected URL, file, workflow run or release tag
+      description: Include the exact URL or commit when available.
+  - type: textarea
+    id: details
+    attributes:
+      label: Expected outcome and observed behavior
+      description: For bugs, include steps, browser and viewport width. Remove private data, tokens and email content from attachments.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Screenshots or sanitized logs help reproduce the issue.
