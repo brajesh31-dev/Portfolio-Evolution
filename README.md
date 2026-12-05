@@ -13,6 +13,10 @@ Portfolio Evolution is the second-generation developer portfolio of **Brajesh Ku
 - [Identity and contact](#identity-and-contact)
 - [Operational status](#operational-status)
 - [Deployment and releases](#deployment-and-releases)
+- [Browser behavior](#browser-behavior)
+- [Development reference](#development-reference)
+- [Troubleshooting](#troubleshooting)
+- [Frequently asked questions](#frequently-asked-questions)
 - [Maintainer and license](#maintainer-and-license)
 
 ## Explore the portfolio
@@ -96,6 +100,127 @@ The workflow refreshes this block at 9 AM and 9 PM IST or on manual dispatch. Ea
 
 The [deployment runbook](docs/deployment.md) covers Pages configuration, validation, release artifacts and rollback. The production build targets the project path and deploys only the generated website. The [SEO guide](docs/seo.md) explains canonical URLs, social sharing and crawl verification. The [CDN guide](CDN.md) covers version-pinned distribution and byte verification.
 
+## Browser behavior
+
+### Layout at common viewport widths
+
+| Width | What to inspect |
+| --- | --- |
+| 320 px | The display title fits, the portrait stays within its column and the form fields fit the viewport. |
+| 375 px | Header actions remain visible and the stacked project cards preserve readable link labels. |
+| 425 px | Hero and project spacing remain consistent with the small-screen layout. |
+| 768 px | The original tablet transitions become active and the portrait badge stays inside the viewport. |
+| 1024 px | The hero and four-project grid adopt their desktop layout. |
+| 1440 px | The 1400 px main shell is centered with its editorial borders. |
+| 1920 px | The maximum content width keeps the grid from stretching across the screen. |
+
+The [screenshots directory](docs/screenshots) contains a full-page capture at each width. Each capture was taken after scrolling through the six sections to trigger their entrance animation. Browser validation measures the physical document width at every viewport and decodes rendered images.
+
+### Color and typography
+
+| Role | Implementation |
+| --- | --- |
+| Page background | Warm paper token in Tailwind |
+| Primary type | Near-black foreground token |
+| Terracotta surfaces | Original accent used for the portrait background and decoration |
+| Terracotta text | Darker member of the accent palette for readable foreground contrast |
+| Display heading | Anton with a responsive clamp |
+| Editorial headings | Playfair Display with a serif fallback |
+| Body and navigation | Inter with a sans-serif fallback |
+
+The darker foreground and narrower title clamp were chosen after automated contrast and overflow checks. The original animation still reveals sections during scrolling. When the operating system requests reduced motion, the application disables the Lenis instance and the badge spin, and Framer Motion applies its reduced-motion behavior.
+
+### Navigation and contact
+
+The header includes links to the hero, projects, experience, expertise and contact. The desktop section links become visible at the original medium breakpoint. Section IDs are stable URLs that can be copied directly, for example `#projects` or `#contact`.
+
+1. Open the Contact section and choose **Get In Touch**.
+2. Fill in a name, reply email and short project description.
+3. Choose **Open email draft**.
+4. Review and send from your email application. If the browser has no registered mail handler, use the displayed address directly.
+
+The form can be closed with its named button. Form text remains in the open page's React state, and the encoded draft uses a fixed recipient and subject.
+
+### When JavaScript is unavailable
+
+The initial HTML contains an identity summary and links to the GitHub and official portfolio pages. React replaces that summary with the complete interactive layout when the browser executes the bundle. This also gives raw-HTML crawlers a name, description and public profile link ahead of rendering.
+
+## Development reference
+
+### One section change
+
+Find the relevant component in [the architecture guide](docs/architecture.md#section-map), then edit its content in place. For example, to refresh a GitScope project screenshot, capture the public demo at 720 × 720, review its content, replace [the local capture](public/projects/GitScope.png), and confirm the existing source and demo links in [Experience.jsx](src/sections/Experience.jsx). Run the build and browser test after the replacement.
+
+| Change | Related files | Acceptance check |
+| --- | --- | --- |
+| Identity update | Hero, index HTML, README, identity guide | The same public name and aliases appear in the built and rendered pages. |
+| Preview image update | Banner SVG, social PNG and index HTML | The share image is a reachable 1200 × 630 PNG at the metadata URL. |
+| Primary route update | Vite config, canonical, sitemap, custom 404 and deployment validation | The clean build loads under the exact published project prefix. |
+| Contact update | Contact JSX and security and privacy guide | The fixed protocol recipient matches the current published professional address. |
+| Motion update | App, global CSS and affected section | Both standard motion and the reduced-motion presentation remain usable. |
+
+### Build output
+
+```text
+dist/
+  index.html
+  assets/
+  projects/
+  404.html
+  banner.svg
+  brajesh-kumar.jpg
+  favicon.svg
+  humans.txt
+  robots.txt
+  sitemap.xml
+  social-preview.png
+```
+
+Vite copies public assets and builds the application modules. The workflow adds `revision.txt` to the deployment artifact so a live check can confirm the exact commit. Documentation screenshots stay in `docs/screenshots` and are not copied into the website.
+
+### Interpreting verification
+
+| Result | What was checked |
+| --- | --- |
+| Dependency audit | npm advisories for the resolved lockfile |
+| Source and built SEO | Identity, metadata, structured-data relationships, exact canonical and static asset paths |
+| Browser smoke test | Seven layouts, six sections, project and navigation links, images and contact controls |
+| Accessibility automation | axe WCAG rules on mobile and desktop with the inquiry form open |
+| Local documentation check | Markdown section counts, code fences and local references |
+| Live SEO and release validation | Public Pages response, expected commit, role of the published tag and CDN bytes |
+
+See [performance measurements](docs/performance.md) for the local build output and browser measurement procedure. See [the preservation report](docs/preservation.md) for the preserved files, constraints and evidence scope.
+
+## Troubleshooting
+
+| Symptom | First check |
+| --- | --- |
+| Vite reports a missing command | Run the locked install from the project root and check Node on PATH. |
+| The development URL looks blank | Open the project path printed by Vite and check the console for a load failure. |
+| Fonts differ between networks | Check whether the original font provider is reachable and inspect fallback fonts. |
+| Project capture is missing | Check exact capitalization under `public/projects` and the base path in the request. |
+| The contact button opens no mail client | Check the browser's registered mail handler or use the direct address. |
+| Social card is outdated | Verify the live PNG and metadata first, then refresh the external service's cached preview. |
+| A release check fails | Inspect the run against the requested commit and verify the tag was unused. |
+
+## Frequently asked questions
+
+### Where are the first-generation files?
+
+The first generation lives in the separate [Portfolio-Genesis repository](https://github.com/brajesh31-dev/Portfolio-Genesis). Its live demo is one of the selected projects.
+
+### Does the site fetch live project statistics?
+
+The portfolio cards render bundled data. The scheduled README workflow queries GitHub independently, so runtime pages remain available if the GitHub API rate-limits anonymous requests.
+
+### What does GitHub Pages publish?
+
+The Pages workflow uploads the `dist` directory. The repository also includes documentation and scripts, and those remain outside the uploaded website artifact.
+
+### Can I load the built JavaScript from the tag on jsDelivr?
+
+The initial CDN set covers tracked SVG assets. The built files are hashed and packaged in the website release ZIP when a release is published. See [the CDN integration guide](CDN.md).
+
 ## Maintainer and license
 
 [GitHub](https://github.com/brajesh31-dev) · [LinkedIn](https://www.linkedin.com/in/brajesh31/) · [Instagram](https://www.instagram.com/_brajesh31/) · [X](https://x.com/lord_Brajesh)
@@ -103,3 +228,4 @@ The [deployment runbook](docs/deployment.md) covers Pages configuration, validat
 Maintained by Brajesh Kumar | brajesh31-dev. **Brajesh** is the given name and **brajesh31** the previous online alias.
 
 The supplied workspace had no license or upstream provenance. Redistribution and MIT relicensing require evidence of permission for the inherited code and design. See the [preservation record](docs/preservation.md).
+
