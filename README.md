@@ -228,4 +228,3 @@ The initial CDN set covers tracked SVG assets. The built files are hashed and pa
 Maintained by Brajesh Kumar | brajesh31-dev. **Brajesh** is the given name and **brajesh31** the previous online alias.
 
 The supplied workspace had no license or upstream provenance. Redistribution and MIT relicensing require evidence of permission for the inherited code and design. See the [preservation record](docs/preservation.md).
-
