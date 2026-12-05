@@ -1,0 +1,5 @@
+* text=auto
+package-lock.json linguist-generated=true
+public/projects/*.png binary
+public/*.png binary
+public/*.jpg binary
