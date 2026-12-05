@@ -1,0 +1,61 @@
+name: Publish portfolio release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: New semantic version, such as v1.0.0
+        required: true
+        type: string
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: portfolio-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+      - name: Require passing checks for the release commit
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test -f LICENSE
+          for workflow in ci.yml deploy-pages.yml security.yml; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?head_sha=$GITHUB_SHA&status=success" --jq '.total_count' | grep -Eq '^[1-9][0-9]*$'
+          done
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then exit 1; fi
+          if git ls-remote --exit-code origin "refs/tags/$RELEASE_TAG"; then exit 1; else test "$?" -eq 2; fi
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/validate.mjs --live
+      - name: Verify served revision
+        run: |
+          revision=$(curl --fail --silent --show-error --retry 3 "https://brajesh31-dev.github.io/Portfolio-Evolution/revision.txt")
+          test "$revision" = "$GITHUB_SHA"
+          printf '%s\n' "$GITHUB_SHA" > dist/revision.txt
+      - name: Package production website
+        run: |
+          mkdir artifacts
+          git archive --format=zip --prefix=Portfolio-Evolution/ -o "artifacts/source-$RELEASE_TAG.zip" HEAD
+          git archive --format=tar.gz --prefix=Portfolio-Evolution/ -o "artifacts/source-$RELEASE_TAG.tar.gz" HEAD
+          (cd dist && zip -qr "../artifacts/website-$RELEASE_TAG.zip" .)
+          (cd artifacts && sha256sum *.zip *.tar.gz > SHA256SUMS.txt && sha256sum --check SHA256SUMS.txt)
+      - name: Publish exact validated commit
+        run: |
+          gh release create "$RELEASE_TAG" artifacts/* --target "$GITHUB_SHA" --title "Portfolio Evolution $RELEASE_TAG" --notes-file CHANGELOG.md
+          gh release view "$RELEASE_TAG" --json url,tagName,assets
+      - name: Verify CDN delivery from published tag
+        run: node scripts/check-cdn.mjs "$RELEASE_TAG"
+
+
