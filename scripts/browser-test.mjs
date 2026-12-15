@@ -55,6 +55,29 @@ try {
     console.log('Browser checks passed at ' + width + 'px');
     await context.close();
   }
+  const motionContext = await browser.newContext({ viewport: { width: 375, height: 800 }, reducedMotion: 'no-preference' });
+  try {
+    const page = await motionContext.newPage();
+    await page.goto(url);
+    await page.locator('#home h1').waitFor();
+    const cards = page.locator('#projects [style*="opacity"]');
+    assert.equal(await cards.count(), 4);
+    assert.equal(await cards.first().evaluate(node => getComputedStyle(node).opacity), '0');
+    await cards.first().scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => {
+      const cards = document.querySelectorAll('#projects [style*="opacity"]');
+      return cards.length === 4 && Array.from(cards).every(node => getComputedStyle(node).opacity === '1');
+    });
+    await page.getByRole('button', { name: 'Get In Touch' }).click();
+    await page.getByRole('textbox', { name: 'Your name' }).waitFor();
+    assert.equal(await page.getByRole('button', { name: 'Get In Touch' }).count(), 0);
+    await page.getByRole('button', { name: 'Close project form' }).click();
+    await page.getByRole('button', { name: 'Get In Touch' }).waitFor();
+    assert.equal(await page.getByRole('textbox', { name: 'Your name' }).count(), 0);
+    console.log('Standard-motion scroll reveals and contact transitions passed');
+  } finally {
+    await motionContext.close();
+  }
 } finally {
   await browser?.close();
   server.kill();
