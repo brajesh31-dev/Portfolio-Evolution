@@ -51,7 +51,7 @@ flowchart TD
 
 ## README schedule
 
-`30 3 * * *` and `30 15 * * *` are 9 AM and 9 PM IST. GitHub Actions may queue scheduled runs. The script reads repository stats, latest release and completed workflow runs, and updates the marked section only when values change. Each run is tied to its source SHA. GitHub's workflow token is used for the commit, which avoids a recursive normal push-triggered workflow.
+`30 3 * * *` and `30 15 * * *` are 9 AM and 9 PM IST. GitHub Actions may queue scheduled runs. The script reads repository stats, latest release and completed workflow runs, and updates the marked section only when values change. The refresher uses the workflow token to query only Portfolio-Evolution. The curated project table is not generated and does not depend on other repository API calls. The fixture test checks the change boundary, the missing-release case, and preservation of the previous status if GitHub rejects a required request. Each run is tied to its source SHA. GitHub's workflow token is used for the commit, which avoids a recursive normal push-triggered workflow.
 
 ## Diagnosing and recovering
 
