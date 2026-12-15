@@ -4,6 +4,15 @@
 
 Changes should preserve the supplied editorial design, section order and React/Vite/Tailwind implementation. The main reasons to edit the site are correcting public identity, maintaining projects, fixing verified browser issues and keeping deployment reproducible. Obtain permission for inherited source and assets before redistributing them.
 
+## Select the right entry point
+
+| Task | Start here |
+| --- | --- |
+| Update a project tile | Inspect the public demo, then edit its existing card in the Projects section. Keep the screenshot and link descriptive. |
+| Investigate motion or a layout defect | Start at the reported viewport and compare with reduced motion on and off. Keep keyboard and touch behavior usable. |
+| Investigate a failed README refresh | Read the Actions job and confirm whether a required API response failed, without disclosing token values. |
+| Report a vulnerability | Follow the [private reporting policy](SECURITY.md), not a GitHub issue. |
+
 ## Local workflow
 
 1. Install dependencies with `npm ci`. Open the base URL printed by `npm run dev`.
@@ -29,6 +38,10 @@ For a bug report, include the affected section or URL, viewport, browser and obs
 | Styles | Narrow phone and tablet overflow, contrast, focus and responsive interaction |
 | SEO | Title, canonical, social PNG, JSON-LD and sitemap in built and live response |
 | Workflow | Least privilege, exact commit, expected outputs and recovery procedure |
+
+## A useful review handoff
+
+Give the reviewer the exact commit and the commands you ran. For a UI change, attach before and after images at the same viewport and note what stayed unchanged. For deployment, link the built revision and describe the expected live response. For a dependency change, distinguish an actual advisory from a routine version proposal and note any peer changes. Flag gaps rather than substituting a screenshot for a failing or unrun test.
 
 ## Disclosure and support
 
