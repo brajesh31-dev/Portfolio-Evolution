@@ -31,7 +31,9 @@ and compressed JavaScript output as well as the audit result.
 The routine Framer Motion 14 proposal was tested separately from the
 compatible upgrades. The combined trial with the observer upgrade preserved
 the tested transitions, but raised the compressed JavaScript bundle from
-110.50 kB to 118.08 kB. The current lockfile reported no npm advisories. Keep
+110.50 kB to 118.08 kB. Updating only the observer settled at 110.78 kB and
+matched both motion modes at 375 px and 1440 px. The tested lockfile had no
+npm advisories. Keep
 the smaller motion runtime unless a documented fix or requirement justifies
 that cost, and rerun the browser comparison when reconsidering it.
 
