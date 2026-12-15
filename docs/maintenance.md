@@ -18,6 +18,23 @@ Keep the main branch for the second-generation portfolio. Portfolio-Genesis is a
 | README status failure | Inspect the latest update run, then compare marked content to API results |
 | SEO maintenance | Verify raw metadata, canonical, project path, social image and sitemap |
 
+## Motion dependency reviews
+
+Treat dependency proposals for the intersection observer and animation library
+as visible-behavior changes, even when no JSX changes. Compare the clean build
+to the baseline on a narrow phone and desktop, with standard and reduced
+motion. Verify that project cards start hidden offscreen and reveal when
+scrolled into view, and that the contact form waits for the outgoing pane to
+exit before displaying the incoming pane. Compare settled section geometry
+and compressed JavaScript output as well as the audit result.
+
+The routine Framer Motion 14 proposal was tested separately from the
+compatible upgrades. The combined trial with the observer upgrade preserved
+the tested transitions, but raised the compressed JavaScript bundle from
+110.50 kB to 118.08 kB. The current lockfile reported no npm advisories. Keep
+the smaller motion runtime unless a documented fix or requirement justifies
+that cost, and rerun the browser comparison when reconsidering it.
+
 ## Recovery boundaries
 
 Keep original source and baseline checksums available for layout recovery. If the contact recipient changes, verify the new address against a public first-party source. If a release artifact changes, use a new patch version. Restore a known working site through a corrective commit and verify the live response after deployment.
