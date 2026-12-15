@@ -23,7 +23,7 @@ Portfolio Evolution is the second-generation developer portfolio of **Brajesh Ku
 
 The homepage opens with a portrait and introduction, followed by a project grid, professional experience, technical skills, developer profile and contact. The desktop navigation links to page sections. On phones the header keeps the home and contact links and the sections follow in reading order.
 
-The intended deployment is [Portfolio Evolution on GitHub Pages](https://brajesh31-dev.github.io/Portfolio-Evolution/). The separately maintained [Portfolio-Genesis](https://github.com/brajesh31-dev/Portfolio-Genesis) is the first generation.
+The live deployment is [Portfolio Evolution on GitHub Pages](https://brajesh31-dev.github.io/Portfolio-Evolution/). The separately maintained [Portfolio-Genesis](https://github.com/brajesh31-dev/Portfolio-Genesis) is the first generation.
 
 | Mobile | Tablet | Desktop |
 | --- | --- | --- |
@@ -90,13 +90,12 @@ The form prepares an email draft with the supplied name, email and message. The 
 <!-- status:start -->
 - GitHub repository stars 0, forks 0
 - Release pending
-- Public projects [GitScope](https://github.com/brajesh31-dev/GitScope), [EduNexus](https://github.com/brajesh31-dev/EduNexus), [Taskora](https://github.com/brajesh31-dev/Taskora), [Portfolio-Genesis](https://github.com/brajesh31-dev/Portfolio-Genesis)
 - CI and documentation [success](https://github.com/brajesh31-dev/Portfolio-Evolution/actions/runs/47515011648) for `3c730a2151f4`
 - Pages [success](https://github.com/brajesh31-dev/Portfolio-Evolution/actions/runs/47515011647) for `3c730a2151f4`
 - CDN pending
 <!-- status:end -->
 
-The workflow refreshes this block at 9 AM and 9 PM IST or on manual dispatch. Each workflow result identifies its source commit.
+The workflow refreshes this block at 9 AM and 9 PM IST or on manual dispatch. Each workflow result identifies its source commit. The project table above is maintained separately, so external project API outages cannot block this refresh.
 
 ## Deployment and releases
 
