@@ -3,6 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 const repository = process.env.GITHUB_REPOSITORY;
 assert.equal(repository, 'brajesh31-dev/Portfolio-Evolution');
+assert(process.env.GH_TOKEN, 'Missing GitHub workflow token');
 const base = 'https://api.github.com/repos/' + repository;
 async function get(path, optional = false) {
   const response = await fetch(base + path, {
@@ -13,15 +14,10 @@ async function get(path, optional = false) {
   assert(response.ok, path + ' returned ' + response.status);
   return response.json();
 }
-const projects = ['GitScope', 'EduNexus', 'Taskora', 'Portfolio-Genesis'];
-const publicProjects = Promise.all(projects.map(async name => {
-  const response = await fetch('https://api.github.com/repos/brajesh31-dev/' + name, { signal: AbortSignal.timeout(20000) });
-  assert(response.ok, 'Project lookup failed for ' + name + ' (' + response.status + ')');
-  const data = await response.json();
-  return data.archived ? null : '[' + data.name + '](' + data.html_url + ')';
-}));
-const [repo, release, currentProjects, ...runs] = await Promise.all([
-  get(''), get('/releases/latest', true), publicProjects,
+// Project links live in README's curated Selected projects table, not in this
+// generated block. Refresh only metadata from this repository.
+const [repo, release, ...runs] = await Promise.all([
+  get(''), get('/releases/latest', true),
   ...['ci.yml', 'deploy-pages.yml', 'cdn-check.yml'].map(name => get('/actions/workflows/' + name + '/runs?branch=main&status=completed&per_page=1', true)),
 ]);
 const state = (run, label) => {
@@ -31,7 +27,6 @@ const state = (run, label) => {
 const content = [
   '- GitHub repository stars ' + repo.stargazers_count + ', forks ' + repo.forks_count,
   '- Release ' + (release ? '[' + release.tag_name + '](' + release.html_url + ')' : 'pending'),
-  '- Public projects ' + currentProjects.filter(Boolean).join(', '),
   ...runs.map((run, i) => state(run, ['CI and documentation', 'Pages', 'CDN'][i])),
 ].join('\n');
 const readme = await readFile('README.md', 'utf8');
