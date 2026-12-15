@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { access, readFile, readdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-const docs = ['README.md', 'CHANGELOG.md', 'CDN.md', 'CONTRIBUTING.md', '.github/pull_request_template.md', ...(await readdir('docs')).filter(name => name.endsWith('.md')).map(name => 'docs/' + name)];
+const docs = ['README.md', 'CHANGELOG.md', 'CDN.md', 'CONTRIBUTING.md', 'SECURITY.md', '.github/pull_request_template.md', ...(await readdir('docs')).filter(name => name.endsWith('.md')).map(name => 'docs/' + name)];
 for (const path of docs) {
   const source = await readFile(path, 'utf8');
   const sections = [...source.matchAll(/^#{1,6} (.+)$/gm)].map(match => match[1]);
