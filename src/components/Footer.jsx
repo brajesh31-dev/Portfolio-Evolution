@@ -1,4 +1,3 @@
-/* Inherited footer copyright notice: © {new Date().getFullYear()} Varsha Tiwari. All rights reserved. */
 import { ArrowUp } from 'lucide-react';
 
 const LinkedinIcon = (props) => (
