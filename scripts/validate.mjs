@@ -49,7 +49,8 @@ const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S
 const person = graph.find(node => node['@type'] === 'Person');
 assert.equal(person.name, 'Brajesh Kumar');
 assert.deepEqual(person.alternateName, identity.slice(1));
-assert(person.sameAs.includes('https://github.com/brajesh31-dev'));
+assert(Array.isArray(person.sameAs), 'Expected sameAs to be an array of profile URLs');
+assert(person.sameAs.some(profile => profile === 'https://github.com/brajesh31-dev'), 'Missing exact GitHub profile URL');
 assert.equal(graph.find(node => Array.isArray(node['@type']) && node['@type'].includes('ProfilePage')).mainEntity['@id'], person['@id']);
 
 const sitemap = live ? await (await response(root + 'sitemap.xml')).text() : await readFile('dist/sitemap.xml', 'utf8');
